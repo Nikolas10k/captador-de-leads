@@ -3,7 +3,7 @@ import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion } from "framer-motion";
-import { LogOut, PanelLeftClose, PanelLeftOpen, Plus, Search } from "lucide-react";
+import { KeyRound, LogOut, PanelLeftClose, PanelLeftOpen, Plus, Search } from "lucide-react";
 import { Logo } from "./logo";
 import { NAV, isActive } from "./nav";
 import { ThemeToggle } from "./theme-toggle";
@@ -20,6 +20,7 @@ export function Sidebar({ member }: { member: ShellMember | null }) {
   const toggle = useUI((s) => s.toggleSidebar);
   const openNovo = useUI((s) => s.setNewLeadOpen);
   const setPalette = useUI((s) => s.setPaletteOpen);
+  const setPassword = useUI((s) => s.setPasswordOpen);
 
   return (
     <motion.aside
@@ -87,6 +88,15 @@ export function Sidebar({ member }: { member: ShellMember | null }) {
         )}
         <div className={cn("flex items-center gap-1", collapsed ? "flex-col" : "justify-between")}>
           <ThemeToggle />
+          <Tooltip content="Trocar senha" side="right">
+            <button
+              onClick={() => setPassword(true)}
+              aria-label="Trocar senha"
+              className="inline-flex size-9 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
+            >
+              <KeyRound className="size-4" />
+            </button>
+          </Tooltip>
           <form action={signOut}>
             <Tooltip content="Sair" side="right">
               <button

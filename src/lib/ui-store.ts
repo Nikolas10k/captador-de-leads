@@ -5,10 +5,12 @@ type UIState = {
   sidebarCollapsed: boolean;
   paletteOpen: boolean;
   newLeadOpen: boolean;
+  passwordOpen: boolean;
   hydrate: () => void;
   toggleSidebar: () => void;
   setPaletteOpen: (v: boolean) => void;
   setNewLeadOpen: (v: boolean) => void;
+  setPasswordOpen: (v: boolean) => void;
 };
 
 const KEY = "gv-comercial-sidebar";
@@ -18,6 +20,7 @@ export const useUI = create<UIState>((set, get) => ({
   sidebarCollapsed: false,
   paletteOpen: false,
   newLeadOpen: false,
+  passwordOpen: false,
   hydrate: () => {
     try {
       set({ sidebarCollapsed: localStorage.getItem(KEY) === "1" });
@@ -32,4 +35,5 @@ export const useUI = create<UIState>((set, get) => ({
   },
   setPaletteOpen: (v) => set({ paletteOpen: v }),
   setNewLeadOpen: (v) => set({ newLeadOpen: v }),
+  setPasswordOpen: (v) => set({ passwordOpen: v }),
 }));

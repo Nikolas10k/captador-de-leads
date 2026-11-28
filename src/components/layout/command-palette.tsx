@@ -5,7 +5,7 @@ import { Command } from "cmdk";
 import { Dialog } from "radix-ui";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useTheme } from "next-themes";
-import { ArrowRight, Moon, Radar, Search, Sun, UserPlus } from "lucide-react";
+import { ArrowRight, KeyRound, LogOut, Moon, Radar, Search, Sun, UserPlus } from "lucide-react";
 import { useUI } from "@/lib/ui-store";
 import { NAV } from "./nav";
 import { Avatar } from "@/components/ui/avatar";
@@ -13,11 +13,13 @@ import { Shortcut } from "@/components/ui/kbd";
 import { normalize } from "@/lib/utils";
 import { STAGE_LABEL, type StageId } from "@/features/leads/options";
 import { quickSearchLeads, type QuickLead } from "@/features/leads/actions";
+import { signOut } from "@/features/auth/actions";
 
 export function CommandPalette() {
   const open = useUI((s) => s.paletteOpen);
   const setOpen = useUI((s) => s.setPaletteOpen);
   const openNovo = useUI((s) => s.setNewLeadOpen);
+  const setPassword = useUI((s) => s.setPasswordOpen);
   const router = useRouter();
   const { resolvedTheme, setTheme } = useTheme();
   const reduce = useReducedMotion();
@@ -137,6 +139,12 @@ export function CommandPalette() {
                           keywords={["tema", "escuro", "claro", "dark", "light"]}
                         >
                           {resolvedTheme === "dark" ? "Usar tema claro" : "Usar tema escuro"}
+                        </Item>
+                        <Item onSelect={() => run(() => setPassword(true))} icon={<KeyRound />} keywords={["senha", "conta", "password"]}>
+                          Trocar senha
+                        </Item>
+                        <Item onSelect={() => run(() => void signOut())} icon={<LogOut />} keywords={["sair", "logout", "deslogar"]}>
+                          Sair
                         </Item>
                       </Group>
 

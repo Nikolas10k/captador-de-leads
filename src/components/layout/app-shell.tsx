@@ -5,6 +5,7 @@ import { MobileBottomNav, MobileTopbar } from "./mobile-nav";
 import { CommandPalette } from "./command-palette";
 import { useGlobalShortcuts } from "./use-shortcuts";
 import { useUI } from "@/lib/ui-store";
+import { PasswordDialog } from "@/features/auth/password-dialog";
 import { NewLeadSheet } from "@/features/leads/components/new-lead-sheet";
 import type { Catalog } from "@/features/catalog/queries";
 
@@ -24,6 +25,7 @@ export function AppShell({ member, catalog, children }: { member: ShellMember & 
       </div>
       <MobileBottomNav />
       <CommandPalette />
+      <PasswordDialog />
       <NewLeadSheet catalog={catalog} memberId={member.id} isAdmin={member.role === "admin"} />
     </div>
   );

@@ -44,3 +44,37 @@ export async function signOut() {
   await supabase.auth.signOut();
   redirect("/painel/login");
 }
+
+export type PasswordState = { ok?: boolean; message?: string; errors?: Partial<Record<"current" | "password" | "confirm", string>> };
+
+const passwordSchema = z
+  .object({
+    current: z.string().min(1, { error: "Digite a senha atual." }),
+    password: z.string().min(8, { error: "A nova senha precisa ter pelo menos 8 caracteres." }),
+    confirm: z.string(),
+  })
+  .refine((v) => v.password === v.confirm, { path: ["confirm"], error: "As duas senhas não são iguais." })
+  .refine((v) => v.password !== v.current, { path: ["password"], error: "A nova senha precisa ser diferente da atual." });
+
+export async function changePassword(_prev: PasswordState, formData: FormData): Promise<PasswordState> {
+  const parsed = passwordSchema.safeParse(Object.fromEntries(formData));
+  if (!parsed.success) {
+    const errors: PasswordState["errors"] = {};
+    for (const issue of parsed.error.issues) {
+      const key = issue.path[0] as keyof NonNullable<PasswordState["errors"]>;
+      errors[key] ??= issue.message;
+    }
+    return { errors };
+  }
+
+  const supabase = await createClient();
+  const { data } = await supabase.auth.getUser();
+  if (!data.user?.email) return { message: "Sua sessão expirou. Entre de novo para trocar a senha." };
+
+  const { error: wrong } = await supabase.auth.signInWithPassword({ email: data.user.email, password: parsed.data.current });
+  if (wrong) return { errors: { current: "A senha atual não confere." } };
+
+  const { error } = await supabase.auth.updateUser({ password: parsed.data.password });
+  if (error) return { message: "Não foi possível salvar a nova senha agora. Tente de novo em instantes." };
+  return { ok: true };
+}
