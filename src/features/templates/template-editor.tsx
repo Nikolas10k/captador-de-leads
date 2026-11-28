@@ -1,39 +1,46 @@
 "use client";
-
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { describedBy, Field, Input, Textarea } from "@/components/ui/field";
+import { Field, Input, Textarea } from "@/components/ui/input";
 import { useFormAction } from "@/lib/use-form-action";
 import type { ActionState } from "@/features/leads/schema";
 
-type Props = {
+export function TemplateEditor({
+  id,
+  name,
+  body,
+  stageLabel,
+  action,
+}: {
   id: string;
   name: string;
   body: string;
+  stageLabel?: string;
   action: (prev: ActionState, formData: FormData) => Promise<ActionState>;
-};
-
-export function TemplateEditor({ id, name, body, action }: Props) {
-  const [state, onSubmit, pending] = useFormAction<ActionState>(action, {});
+}) {
+  const [state, onSubmit, pending] = useFormAction<ActionState>(async (prev, fd) => {
+    const r = await action(prev, fd);
+    if (r.ok) toast.success("Modelo salvo");
+    return r;
+  }, {});
   const e = state.errors ?? {};
   const f = (k: string) => `${k}-${id}`;
-
   return (
-    <form onSubmit={onSubmit} className="flex flex-col gap-4" noValidate>
-      <Field id={f("name")} label="Nome do modelo" error={e.name}>
-        <Input id={f("name")} name="name" defaultValue={name} aria-invalid={!!e.name} aria-describedby={describedBy(f("name"), e.name)} />
+    <form onSubmit={onSubmit} noValidate className="grid gap-3 px-5 py-4">
+      <div className="grid gap-3 sm:grid-cols-[1fr_auto] sm:items-end">
+        <Field label="Nome do modelo" htmlFor={f("name")} error={e.name}>
+          <Input id={f("name")} name="name" defaultValue={name} aria-invalid={!!e.name} />
+        </Field>
+        {stageLabel && <span className="pb-2 text-xs text-muted-foreground">Sugerido na etapa {stageLabel}</span>}
+      </div>
+      <Field label="Mensagem" htmlFor={f("body")} error={e.body}>
+        <Textarea id={f("body")} name="body" rows={4} defaultValue={body} aria-invalid={!!e.body} />
       </Field>
-      <Field id={f("body")} label="Mensagem" error={e.body}>
-        <Textarea id={f("body")} name="body" rows={4} defaultValue={body} aria-invalid={!!e.body} aria-describedby={describedBy(f("body"), e.body)} />
-      </Field>
-      <div className="flex items-center gap-4">
-        <Button type="submit" variant="secondary" disabled={pending}>
-          {pending ? "Salvando…" : "Salvar modelo"}
+      <div className="flex items-center gap-3">
+        <Button type="submit" variant="outline" size="sm" disabled={pending}>
+          {pending ? "Salvando…" : "Salvar"}
         </Button>
-        {state.message && (
-          <p role={state.ok ? "status" : "alert"} className={state.ok ? "text-sm text-success" : "text-sm text-danger"}>
-            {state.message}
-          </p>
-        )}
+        {state.message && !state.ok && <span className="text-xs text-negative">{state.message}</span>}
       </div>
     </form>
   );

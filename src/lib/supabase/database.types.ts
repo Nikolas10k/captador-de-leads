@@ -1,431 +1,409 @@
-// Tipos do schema "givance" no formato do `supabase gen types`.
-// Regenerar depois de mudar o banco (com o schema exposto na Data API):
-//   npm run gen:types
-export type Json =
-  | string
-  | number
-  | boolean
-  | null
-  | { [key: string]: Json | undefined }
-  | Json[]
+// Tipos do schema "comercial" no formato do `supabase gen types`.
+// Regenerar depois de mudar o banco: npm run gen:types
+export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[];
 
 export type Database = {
-  __InternalSupabase: {
-    PostgrestVersion: '13'
-  }
-  givance: {
+  __InternalSupabase: { PostgrestVersion: "13" };
+  comercial: {
     Tables: {
-      campaigns: {
-        Row: {
-          id: string
-          utm_source: string | null
-          utm_medium: string | null
-          utm_campaign: string | null
-          utm_content: string | null
-          label: string | null
-          created_at: string
-        }
-        Insert: {
-          id?: string
-          utm_source?: string | null
-          utm_medium?: string | null
-          utm_campaign?: string | null
-          utm_content?: string | null
-          label?: string | null
-          created_at?: string
-        }
-        Update: {
-          id?: string
-          utm_source?: string | null
-          utm_medium?: string | null
-          utm_campaign?: string | null
-          utm_content?: string | null
-          label?: string | null
-          created_at?: string
-        }
-        Relationships: []
-      }
       interactions: {
         Row: {
-          id: string
-          lead_id: string
-          type: string
-          content: string
-          occurred_at: string
-          created_by: string | null
-          created_at: string
-        }
+          id: string;
+          lead_id: string;
+          type: string;
+          content: string;
+          occurred_at: string;
+          created_by: string | null;
+          created_at: string;
+        };
         Insert: {
-          id?: string
-          lead_id: string
-          type: string
-          content: string
-          occurred_at?: string
-          created_by?: string | null
-          created_at?: string
-        }
+          id?: string;
+          lead_id: string;
+          type: string;
+          content: string;
+          occurred_at?: string;
+          created_by?: string | null;
+          created_at?: string;
+        };
         Update: {
-          id?: string
-          lead_id?: string
-          type?: string
-          content?: string
-          occurred_at?: string
-          created_by?: string | null
-          created_at?: string
-        }
+          id?: string;
+          lead_id?: string;
+          type?: string;
+          content?: string;
+          occurred_at?: string;
+          created_by?: string | null;
+          created_at?: string;
+        };
         Relationships: [
-          {
-            foreignKeyName: 'interactions_lead_id_fkey'
-            columns: ['lead_id']
-            isOneToOne: false
-            referencedRelation: 'leads'
-            referencedColumns: ['id']
-          },
-        ]
-      }
+          { foreignKeyName: "interactions_lead_id_fkey"; columns: ["lead_id"]; isOneToOne: false; referencedRelation: "leads"; referencedColumns: ["id"] },
+        ];
+      };
       leads: {
         Row: {
-          id: string
-          created_at: string
-          updated_at: string
-          name: string
-          business_name: string | null
-          whatsapp: string | null
-          instagram: string | null
-          city_region: string | null
-          website_url: string | null
-          preview_url: string | null
-          segment: string | null
-          segment_other: string | null
-          needs: string[]
-          has_website: boolean | null
-          sells_on_instagram: boolean | null
-          orders_via_whatsapp: boolean | null
-          budget_range: string | null
-          timeline: string | null
-          source: string
-          campaign_id: string | null
-          utm_source: string | null
-          utm_medium: string | null
-          utm_campaign: string | null
-          utm_content: string | null
-          landing_page: string | null
-          referrer: string | null
-          device: string | null
-          ip_hash: string | null
-          consent_at: string | null
-          consent_version: string | null
-          stage_id: string
-          stage_changed_at: string
-          furthest_position: number
-          lost_reason: string | null
-          first_contact_at: string | null
-          won_at: string | null
-          lost_at: string | null
-          estimated_value: number | null
-          next_action: string | null
-          next_action_at: string | null
-          score: number
-          temperature: string | null
-          owner_id: string | null
-          is_sample: boolean
-          address: string | null
-          google_place_id: string | null
-          google_maps_url: string | null
-          google_rating: number | null
-          google_reviews: number | null
-          google_category: string | null
-        }
+          id: string;
+          created_at: string;
+          updated_at: string;
+          name: string;
+          business_name: string | null;
+          whatsapp: string | null;
+          email: string | null;
+          instagram: string | null;
+          city_region: string | null;
+          address: string | null;
+          website_url: string | null;
+          has_own_site: boolean | null;
+          preview_url: string | null;
+          product_id: string | null;
+          segment: string | null;
+          plan_id: string | null;
+          score: number;
+          fit_reasons: string[];
+          temperature: string | null;
+          source: string;
+          google_place_id: string | null;
+          google_maps_url: string | null;
+          google_rating: number | null;
+          google_reviews: number | null;
+          google_category: string | null;
+          stage_id: string;
+          stage_changed_at: string;
+          furthest_position: number;
+          lost_reason: string | null;
+          first_contact_at: string | null;
+          meeting_at: string | null;
+          trial_started_at: string | null;
+          trial_ends_at: string | null;
+          won_at: string | null;
+          lost_at: string | null;
+          next_action: string | null;
+          next_action_at: string | null;
+          response_test_sent_at: string | null;
+          response_test_replied_at: string | null;
+          discovery: Json;
+          checklist: Json;
+          setup_value: number | null;
+          monthly_value: number | null;
+          gestao_cliente_id: string | null;
+          gestao_contrato_id: string | null;
+          owner_id: string | null;
+        };
         Insert: {
-          id?: string
-          created_at?: string
-          updated_at?: string
-          name: string
-          business_name?: string | null
-          whatsapp?: string | null
-          instagram?: string | null
-          city_region?: string | null
-          website_url?: string | null
-          preview_url?: string | null
-          segment?: string | null
-          segment_other?: string | null
-          needs?: string[]
-          has_website?: boolean | null
-          sells_on_instagram?: boolean | null
-          orders_via_whatsapp?: boolean | null
-          budget_range?: string | null
-          timeline?: string | null
-          source?: string
-          campaign_id?: string | null
-          utm_source?: string | null
-          utm_medium?: string | null
-          utm_campaign?: string | null
-          utm_content?: string | null
-          landing_page?: string | null
-          referrer?: string | null
-          device?: string | null
-          ip_hash?: string | null
-          consent_at?: string | null
-          consent_version?: string | null
-          stage_id?: string
-          stage_changed_at?: string
-          furthest_position?: number
-          lost_reason?: string | null
-          first_contact_at?: string | null
-          won_at?: string | null
-          lost_at?: string | null
-          estimated_value?: number | null
-          next_action?: string | null
-          next_action_at?: string | null
-          score?: number
-          owner_id?: string | null
-          is_sample?: boolean
-          address?: string | null
-          google_place_id?: string | null
-          google_maps_url?: string | null
-          google_rating?: number | null
-          google_reviews?: number | null
-          google_category?: string | null
-          temperature?: never
-        }
+          id?: string;
+          created_at?: string;
+          updated_at?: string;
+          name: string;
+          business_name?: string | null;
+          whatsapp?: string | null;
+          email?: string | null;
+          instagram?: string | null;
+          city_region?: string | null;
+          address?: string | null;
+          website_url?: string | null;
+          has_own_site?: boolean | null;
+          preview_url?: string | null;
+          product_id?: string | null;
+          segment?: string | null;
+          plan_id?: string | null;
+          score?: number;
+          fit_reasons?: string[];
+          source?: string;
+          google_place_id?: string | null;
+          google_maps_url?: string | null;
+          google_rating?: number | null;
+          google_reviews?: number | null;
+          google_category?: string | null;
+          stage_id?: string;
+          stage_changed_at?: string;
+          furthest_position?: number;
+          lost_reason?: string | null;
+          first_contact_at?: string | null;
+          meeting_at?: string | null;
+          trial_started_at?: string | null;
+          trial_ends_at?: string | null;
+          won_at?: string | null;
+          lost_at?: string | null;
+          next_action?: string | null;
+          next_action_at?: string | null;
+          response_test_sent_at?: string | null;
+          response_test_replied_at?: string | null;
+          discovery?: Json;
+          checklist?: Json;
+          setup_value?: number | null;
+          monthly_value?: number | null;
+          gestao_cliente_id?: string | null;
+          gestao_contrato_id?: string | null;
+          owner_id?: string | null;
+          temperature?: never;
+        };
         Update: {
-          id?: string
-          created_at?: string
-          updated_at?: string
-          name?: string
-          business_name?: string | null
-          whatsapp?: string | null
-          instagram?: string | null
-          city_region?: string | null
-          website_url?: string | null
-          preview_url?: string | null
-          segment?: string | null
-          segment_other?: string | null
-          needs?: string[]
-          has_website?: boolean | null
-          sells_on_instagram?: boolean | null
-          orders_via_whatsapp?: boolean | null
-          budget_range?: string | null
-          timeline?: string | null
-          source?: string
-          campaign_id?: string | null
-          utm_source?: string | null
-          utm_medium?: string | null
-          utm_campaign?: string | null
-          utm_content?: string | null
-          landing_page?: string | null
-          referrer?: string | null
-          device?: string | null
-          ip_hash?: string | null
-          consent_at?: string | null
-          consent_version?: string | null
-          stage_id?: string
-          stage_changed_at?: string
-          furthest_position?: number
-          lost_reason?: string | null
-          first_contact_at?: string | null
-          won_at?: string | null
-          lost_at?: string | null
-          estimated_value?: number | null
-          next_action?: string | null
-          next_action_at?: string | null
-          score?: number
-          owner_id?: string | null
-          is_sample?: boolean
-          address?: string | null
-          google_place_id?: string | null
-          google_maps_url?: string | null
-          google_rating?: number | null
-          google_reviews?: number | null
-          google_category?: string | null
-          temperature?: never
-        }
+          id?: string;
+          created_at?: string;
+          updated_at?: string;
+          name?: string;
+          business_name?: string | null;
+          whatsapp?: string | null;
+          email?: string | null;
+          instagram?: string | null;
+          city_region?: string | null;
+          address?: string | null;
+          website_url?: string | null;
+          has_own_site?: boolean | null;
+          preview_url?: string | null;
+          product_id?: string | null;
+          segment?: string | null;
+          plan_id?: string | null;
+          score?: number;
+          fit_reasons?: string[];
+          source?: string;
+          google_place_id?: string | null;
+          google_maps_url?: string | null;
+          google_rating?: number | null;
+          google_reviews?: number | null;
+          google_category?: string | null;
+          stage_id?: string;
+          stage_changed_at?: string;
+          furthest_position?: number;
+          lost_reason?: string | null;
+          first_contact_at?: string | null;
+          meeting_at?: string | null;
+          trial_started_at?: string | null;
+          trial_ends_at?: string | null;
+          won_at?: string | null;
+          lost_at?: string | null;
+          next_action?: string | null;
+          next_action_at?: string | null;
+          response_test_sent_at?: string | null;
+          response_test_replied_at?: string | null;
+          discovery?: Json;
+          checklist?: Json;
+          setup_value?: number | null;
+          monthly_value?: number | null;
+          gestao_cliente_id?: string | null;
+          gestao_contrato_id?: string | null;
+          owner_id?: string | null;
+          temperature?: never;
+        };
         Relationships: [
-          {
-            foreignKeyName: 'leads_campaign_id_fkey'
-            columns: ['campaign_id']
-            isOneToOne: false
-            referencedRelation: 'campaigns'
-            referencedColumns: ['id']
-          },
-          {
-            foreignKeyName: 'leads_stage_id_fkey'
-            columns: ['stage_id']
-            isOneToOne: false
-            referencedRelation: 'pipeline_stages'
-            referencedColumns: ['id']
-          },
-        ]
-      }
+          { foreignKeyName: "leads_product_id_fkey"; columns: ["product_id"]; isOneToOne: false; referencedRelation: "products"; referencedColumns: ["id"] },
+          { foreignKeyName: "leads_plan_id_fkey"; columns: ["plan_id"]; isOneToOne: false; referencedRelation: "plans"; referencedColumns: ["id"] },
+          { foreignKeyName: "leads_stage_id_fkey"; columns: ["stage_id"]; isOneToOne: false; referencedRelation: "pipeline_stages"; referencedColumns: ["id"] },
+        ];
+      };
       message_templates: {
         Row: {
-          id: string
-          slug: string
-          name: string
-          body: string
-          position: number
-          updated_at: string
-        }
+          id: string;
+          slug: string;
+          name: string;
+          body: string;
+          product_id: string | null;
+          segment: string | null;
+          stage_id: string | null;
+          position: number;
+          updated_at: string;
+        };
         Insert: {
-          id?: string
-          slug: string
-          name: string
-          body: string
-          position?: number
-          updated_at?: string
-        }
+          id?: string;
+          slug: string;
+          name: string;
+          body: string;
+          product_id?: string | null;
+          segment?: string | null;
+          stage_id?: string | null;
+          position?: number;
+          updated_at?: string;
+        };
         Update: {
-          id?: string
-          slug?: string
-          name?: string
-          body?: string
-          position?: number
-          updated_at?: string
-        }
-        Relationships: []
-      }
+          id?: string;
+          slug?: string;
+          name?: string;
+          body?: string;
+          product_id?: string | null;
+          segment?: string | null;
+          stage_id?: string | null;
+          position?: number;
+          updated_at?: string;
+        };
+        Relationships: [
+          { foreignKeyName: "message_templates_product_id_fkey"; columns: ["product_id"]; isOneToOne: false; referencedRelation: "products"; referencedColumns: ["id"] },
+        ];
+      };
       pipeline_stages: {
         Row: {
-          id: string
-          name: string
-          position: number
-          kind: string
-        }
+          id: string;
+          name: string;
+          position: number;
+          kind: string;
+        };
         Insert: {
-          id: string
-          name: string
-          position: number
-          kind?: string
-        }
+          id: string;
+          name: string;
+          position: number;
+          kind?: string;
+        };
         Update: {
-          id?: string
-          name?: string
-          position?: number
-          kind?: string
-        }
-        Relationships: []
-      }
-      rate_limits: {
+          id?: string;
+          name?: string;
+          position?: number;
+          kind?: string;
+        };
+        Relationships: [];
+      };
+      plans: {
         Row: {
-          key: string
-          window_start: string
-          count: number
-        }
+          id: string;
+          product_id: string;
+          name: string;
+          setup_value: number;
+          monthly_value: number;
+          limits: string | null;
+          ideal_for: string | null;
+          position: number;
+          active: boolean;
+        };
         Insert: {
-          key: string
-          window_start?: string
-          count?: number
-        }
+          id?: string;
+          product_id: string;
+          name: string;
+          setup_value?: number;
+          monthly_value?: number;
+          limits?: string | null;
+          ideal_for?: string | null;
+          position?: number;
+          active?: boolean;
+        };
         Update: {
-          key?: string
-          window_start?: string
-          count?: number
-        }
-        Relationships: []
-      }
+          id?: string;
+          product_id?: string;
+          name?: string;
+          setup_value?: number;
+          monthly_value?: number;
+          limits?: string | null;
+          ideal_for?: string | null;
+          position?: number;
+          active?: boolean;
+        };
+        Relationships: [
+          { foreignKeyName: "plans_product_id_fkey"; columns: ["product_id"]; isOneToOne: false; referencedRelation: "products"; referencedColumns: ["id"] },
+        ];
+      };
+      products: {
+        Row: {
+          id: string;
+          name: string;
+          tagline: string | null;
+          color: string;
+          icon: string;
+          sistema_id: string | null;
+          position: number;
+          active: boolean;
+        };
+        Insert: {
+          id: string;
+          name: string;
+          tagline?: string | null;
+          color?: string;
+          icon?: string;
+          sistema_id?: string | null;
+          position?: number;
+          active?: boolean;
+        };
+        Update: {
+          id?: string;
+          name?: string;
+          tagline?: string | null;
+          color?: string;
+          icon?: string;
+          sistema_id?: string | null;
+          position?: number;
+          active?: boolean;
+        };
+        Relationships: [];
+      };
+      settings: {
+        Row: {
+          id: boolean;
+          gestao_owner_id: string | null;
+          updated_at: string;
+        };
+        Insert: {
+          id?: boolean;
+          gestao_owner_id?: string | null;
+          updated_at?: string;
+        };
+        Update: {
+          id?: boolean;
+          gestao_owner_id?: string | null;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
       stage_history: {
         Row: {
-          id: number
-          lead_id: string
-          from_stage: string | null
-          to_stage: string
-          changed_at: string
-          changed_by: string | null
-        }
+          id: number;
+          lead_id: string;
+          from_stage: string | null;
+          to_stage: string;
+          changed_at: string;
+          changed_by: string | null;
+        };
         Insert: {
-          id?: number
-          lead_id: string
-          from_stage?: string | null
-          to_stage: string
-          changed_at?: string
-          changed_by?: string | null
-        }
+          id?: number;
+          lead_id: string;
+          from_stage?: string | null;
+          to_stage: string;
+          changed_at?: string;
+          changed_by?: string | null;
+        };
         Update: {
-          id?: number
-          lead_id?: string
-          from_stage?: string | null
-          to_stage?: string
-          changed_at?: string
-          changed_by?: string | null
-        }
+          id?: number;
+          lead_id?: string;
+          from_stage?: string | null;
+          to_stage?: string;
+          changed_at?: string;
+          changed_by?: string | null;
+        };
         Relationships: [
-          {
-            foreignKeyName: 'stage_history_lead_id_fkey'
-            columns: ['lead_id']
-            isOneToOne: false
-            referencedRelation: 'leads'
-            referencedColumns: ['id']
-          },
-          {
-            foreignKeyName: 'stage_history_from_stage_fkey'
-            columns: ['from_stage']
-            isOneToOne: false
-            referencedRelation: 'pipeline_stages'
-            referencedColumns: ['id']
-          },
-          {
-            foreignKeyName: 'stage_history_to_stage_fkey'
-            columns: ['to_stage']
-            isOneToOne: false
-            referencedRelation: 'pipeline_stages'
-            referencedColumns: ['id']
-          },
-        ]
-      }
+          { foreignKeyName: "stage_history_lead_id_fkey"; columns: ["lead_id"]; isOneToOne: false; referencedRelation: "leads"; referencedColumns: ["id"] },
+        ];
+      };
       team_members: {
         Row: {
-          user_id: string
-          role: string
-          created_at: string
-        }
+          user_id: string;
+          role: string;
+          display_name: string;
+          created_at: string;
+        };
         Insert: {
-          user_id: string
-          role?: string
-          created_at?: string
-        }
+          user_id: string;
+          role?: string;
+          display_name: string;
+          created_at?: string;
+        };
         Update: {
-          user_id?: string
-          role?: string
-          created_at?: string
-        }
-        Relationships: []
-      }
-    }
-    Views: {
-      [_ in never]: never
-    }
+          user_id?: string;
+          role?: string;
+          display_name?: string;
+          created_at?: string;
+        };
+        Relationships: [];
+      };
+    };
+    Views: { [_ in never]: never };
     Functions: {
-      compute_score: {
-        Args: {
-          p_budget: string
-          p_needs: string[]
-          p_orders_via_whatsapp: boolean
-          p_sells_on_instagram: boolean
-          p_timeline: string
-        }
-        Returns: number
-      }
-      dashboard_metrics: {
-        Args: { p_from: string; p_to: string }
-        Returns: Json
-      }
-      is_member: { Args: never; Returns: boolean }
-      rate_limit_hit: {
-        Args: { p_key: string; p_max: number; p_window_seconds: number }
-        Returns: boolean
-      }
-    }
-    Enums: {
-      [_ in never]: never
-    }
-    CompositeTypes: {
-      [_ in never]: never
-    }
-  }
-}
+      is_member: { Args: never; Returns: boolean };
+      is_admin: { Args: never; Returns: boolean };
+      close_deal: {
+        Args: { p_lead_id: string; p_plan_id: string | null; p_setup_value: number; p_monthly_value: number; p_setup_paid?: boolean };
+        Returns: Json;
+      };
+      dashboard_metrics: { Args: { p_from: string; p_to: string; p_owner?: string | null }; Returns: Json };
+    };
+    Enums: { [_ in never]: never };
+    CompositeTypes: { [_ in never]: never };
+  };
+};
 
-type GivanceSchema = Database['givance']
-
-export type Tables<T extends keyof GivanceSchema['Tables']> = GivanceSchema['Tables'][T]['Row']
-export type TablesInsert<T extends keyof GivanceSchema['Tables']> = GivanceSchema['Tables'][T]['Insert']
-export type TablesUpdate<T extends keyof GivanceSchema['Tables']> = GivanceSchema['Tables'][T]['Update']
+type Schema = Database["comercial"];
+export type Tables<T extends keyof Schema["Tables"]> = Schema["Tables"][T]["Row"];
+export type TablesInsert<T extends keyof Schema["Tables"]> = Schema["Tables"][T]["Insert"];
+export type TablesUpdate<T extends keyof Schema["Tables"]> = Schema["Tables"][T]["Update"];

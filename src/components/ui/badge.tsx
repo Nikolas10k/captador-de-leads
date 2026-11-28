@@ -1,36 +1,32 @@
-import type { ReactNode } from "react";
-import { cn } from "@/lib/format";
-import { TEMPERATURE_LABEL, type Temperature } from "@/features/leads/options";
+import * as React from "react";
+import { cva, type VariantProps } from "class-variance-authority";
+import { cn } from "@/lib/utils";
 
-type Tone = "neutral" | "accent" | "success" | "danger" | "warn" | "cold";
+const badgeVariants = cva(
+  "inline-flex items-center gap-1 whitespace-nowrap rounded-md px-1.5 py-0.5 text-xs font-medium leading-4",
+  {
+    variants: {
+      variant: {
+        neutral: "bg-muted text-muted-foreground",
+        positive: "bg-positive-soft text-positive",
+        negative: "bg-negative-soft text-negative",
+        warning: "bg-warning-soft text-[color-mix(in_oklch,var(--warning)_75%,var(--foreground))]",
+        primary: "bg-primary-soft text-primary-soft-foreground",
+        outline: "border border-border text-muted-foreground",
+      },
+    },
+    defaultVariants: { variant: "neutral" },
+  },
+);
 
-const tones: Record<Tone, string> = {
-  neutral: "bg-subtle text-muted",
-  accent: "bg-accent-soft text-accent-strong",
-  success: "bg-success-soft text-success",
-  danger: "bg-danger-soft text-danger",
-  warn: "bg-warn-soft text-warn",
-  cold: "bg-cold-soft text-cold",
-};
-
-export function Badge({ tone = "neutral", className, children }: { tone?: Tone; className?: string; children: ReactNode }) {
-  return (
-    <span
-      className={cn("inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-xs font-semibold", tones[tone], className)}
-    >
-      {children}
-    </span>
-  );
+export function Badge({
+  className,
+  variant,
+  ...props
+}: React.HTMLAttributes<HTMLSpanElement> & VariantProps<typeof badgeVariants>) {
+  return <span className={cn(badgeVariants({ variant }), className)} {...props} />;
 }
 
-const temperatureTone: Record<Temperature, Tone> = { quente: "danger", morno: "warn", frio: "cold" };
-
-export function TemperatureBadge({ temperature, score }: { temperature: string | null; score?: number }) {
-  const t = (temperature ?? "frio") as Temperature;
-  return (
-    <Badge tone={temperatureTone[t]}>
-      {TEMPERATURE_LABEL[t]}
-      {score != null && <span className="font-normal opacity-80">· {score}</span>}
-    </Badge>
-  );
+export function StatusDot({ color, className }: { color: string; className?: string }) {
+  return <span aria-hidden className={cn("inline-block size-2 shrink-0 rounded-full", className)} style={{ background: color }} />;
 }

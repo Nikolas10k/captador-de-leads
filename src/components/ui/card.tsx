@@ -1,17 +1,28 @@
-import type { ComponentProps, ReactNode } from "react";
-import { cn } from "@/lib/format";
+import * as React from "react";
+import { cn } from "@/lib/utils";
 
-export function Card({ className, ...props }: ComponentProps<"section">) {
-  return (
-    <section className={cn("rounded-[var(--radius-card)] border border-line bg-surface p-4 sm:p-6", className)} {...props} />
-  );
+export function Card({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
+  return <div className={cn("rounded-xl border border-border bg-card text-card-foreground shadow-sm", className)} {...props} />;
 }
 
-export function CardTitle({ children, action }: { children: ReactNode; action?: ReactNode }) {
+export function CardHeader({
+  title,
+  description,
+  action,
+  className,
+}: {
+  title: React.ReactNode;
+  description?: React.ReactNode;
+  action?: React.ReactNode;
+  className?: string;
+}) {
   return (
-    <div className="mb-4 flex items-center justify-between gap-4">
-      <h2 className="text-base font-semibold text-ink">{children}</h2>
-      {action}
+    <div className={cn("flex items-start justify-between gap-3 px-5 pt-5", className)}>
+      <div className="min-w-0">
+        <h3 className="text-sm font-semibold tracking-tight text-foreground">{title}</h3>
+        {description && <p className="mt-0.5 text-[13px] text-muted-foreground">{description}</p>}
+      </div>
+      {action && <div className="flex shrink-0 items-center gap-1">{action}</div>}
     </div>
   );
 }

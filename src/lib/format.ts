@@ -1,7 +1,8 @@
 export const TIME_ZONE = "America/Sao_Paulo";
 
-export function cn(...classes: Array<string | false | null | undefined>) {
-  return classes.filter(Boolean).join(" ");
+/** Momento da requisição, lido no servidor e repassado aos componentes */
+export function serverNow() {
+  return Date.now();
 }
 
 export function onlyDigits(value: string) {
@@ -60,6 +61,29 @@ const currency = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "
 export function formatCurrency(value: number | null | undefined) {
   if (value == null) return "—";
   return currency.format(value);
+}
+
+/** "R$ 1.234/mês" ou "Implantação R$ 990" */
+export function formatPlanPrice(setup: number, monthly: number) {
+  if (!setup && !monthly) return "Preço a definir";
+  const parts = [];
+  if (setup) parts.push(`${currency.format(setup)} de implantação`);
+  if (monthly) parts.push(`${currency.format(monthly)}/mês`);
+  return parts.join(" + ");
+}
+
+const compact = new Intl.NumberFormat("pt-BR", { notation: "compact", maximumFractionDigits: 1 });
+export function formatCompact(value: number) {
+  return compact.format(value);
+}
+
+/** Duração legível: "12 min", "3 h 20 min", "2 dias" */
+export function formatDuration(ms: number) {
+  const min = Math.round(ms / 60000);
+  if (min < 60) return `${min} min`;
+  const h = Math.floor(min / 60);
+  if (h < 48) return min % 60 ? `${h} h ${min % 60} min` : `${h} h`;
+  return `${Math.round(h / 24)} dias`;
 }
 
 const dateFmt = new Intl.DateTimeFormat("pt-BR", { timeZone: TIME_ZONE, day: "2-digit", month: "short" });

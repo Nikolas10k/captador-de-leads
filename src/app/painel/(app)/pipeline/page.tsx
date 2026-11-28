@@ -1,36 +1,41 @@
 import { Suspense } from "react";
-import { ButtonLink } from "@/components/ui/button";
-import { EmptyState } from "@/components/ui/empty-state";
-import { PageHeader, SectionSkeleton } from "@/features/panel/page-header";
-import { getPipelineLeads } from "@/features/leads/queries";
+import { Skeleton } from "@/components/ui/skeleton";
+import { PageHeader } from "@/components/layout/page-header";
+import { getCatalog } from "@/features/catalog/queries";
+import { getPipelineLeads, parseLeadFilters } from "@/features/leads/queries";
 import { KanbanBoard } from "@/features/pipeline/kanban-board";
+import { PipelineFilters } from "@/features/pipeline/pipeline-filters";
 
 export const metadata = { title: "Pipeline" };
 
-export default function PipelinePage() {
+export default function PipelinePage({ searchParams }: PageProps<"/painel/pipeline">) {
   return (
     <div>
-      <PageHeader
-        title="Pipeline"
-        description="Arraste os cartões entre as etapas. No celular, segure o cartão por um instante ou use a visão em lista."
-      />
-      <Suspense fallback={<SectionSkeleton rows={3} />}>
-        <PipelineContent />
+      <PageHeader title="Pipeline" description="Arraste os cartões entre as etapas. No celular, segure o cartão ou use a lista." />
+      <Suspense fallback={<PipelineSkeleton />}>
+        <PipelineContent searchParams={searchParams} />
       </Suspense>
     </div>
   );
 }
 
-async function PipelineContent() {
-  const leads = await getPipelineLeads();
-  if (leads.length === 0) {
-    return (
-      <EmptyState
-        title="O pipeline está vazio"
-        description="Cadastre os negócios que você encontrar no Instagram, no Google ou por indicação e acompanhe cada um até fechar."
-        action={<ButtonLink href="/painel/leads/novo">Cadastrar lead</ButtonLink>}
-      />
-    );
-  }
-  return <KanbanBoard initialLeads={leads} />;
+async function PipelineContent({ searchParams }: { searchParams: PageProps<"/painel/pipeline">["searchParams"] }) {
+  const filters = parseLeadFilters(await searchParams);
+  const [leads, catalog] = await Promise.all([getPipelineLeads(filters), getCatalog()]);
+  return (
+    <div className="flex flex-col gap-4">
+      <PipelineFilters filters={filters} team={catalog.team} />
+      <KanbanBoard initialLeads={leads} catalog={catalog} />
+    </div>
+  );
+}
+
+function PipelineSkeleton() {
+  return (
+    <div className="flex gap-3 overflow-hidden">
+      {Array.from({ length: 5 }).map((_, i) => (
+        <Skeleton key={i} className="h-96 w-[296px] shrink-0 rounded-xl" />
+      ))}
+    </div>
+  );
 }

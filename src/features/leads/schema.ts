@@ -1,34 +1,19 @@
 import { z } from "zod";
 import { fromLocalInputValue, normalizeInstagram, normalizePhoneBR, normalizeUrl } from "@/lib/format";
-import {
-  BUDGET_IDS,
-  INTERACTION_TYPE_IDS,
-  NEED_IDS,
-  SEGMENT_IDS,
-  SOURCE_IDS,
-  TIMELINE_IDS,
-} from "./options";
+import { PRODUCT_IDS, SEGMENTS } from "@/features/catalog/playbook";
+import { INTERACTION_TYPE_IDS, SOURCE_IDS } from "./options";
 
 const text = (max: number) =>
   z
     .string()
     .trim()
     .max(max, { error: `Use no máximo ${max} caracteres.` })
-    .transform((v) => (v ? v : null))
     .nullable()
-    .optional()
-    .transform((v) => v ?? null);
-
-const optionalEnum = <T extends readonly [string, ...string[]]>(values: T) =>
-  z
-    .union([z.enum(values), z.literal("")])
     .optional()
     .transform((v) => (v ? v : null));
 
-const triState = z
-  .enum(["", "sim", "nao"])
-  .optional()
-  .transform((v) => (v === "sim" ? true : v === "nao" ? false : null));
+const emptyToNull = <T extends z.ZodTypeAny>(schema: T) =>
+  z.preprocess((v) => (v === "" || v === undefined ? null : v), schema.nullable());
 
 /** "3.200" / "3200,50" / "R$ 3.200" -> 3200 / 3200.5 */
 export const moneySchema = z
@@ -63,44 +48,31 @@ const dateTime = z
   .optional()
   .transform((v) => fromLocalInputValue(v));
 
-export const leadFormSchema = z
-  .object({
-    name: z.string().trim().min(2, { error: "Digite o nome do contato." }).max(120),
-    business_name: text(160),
-    whatsapp,
-    instagram: text(120).transform(normalizeInstagram),
-    city_region: text(80),
-    website_url: text(300).transform(normalizeUrl),
-    preview_url: text(300).transform(normalizeUrl),
-    segment: optionalEnum(SEGMENT_IDS),
-    segment_other: text(80),
-    needs: z.array(z.enum(NEED_IDS)).default([]),
-    has_website: triState,
-    sells_on_instagram: triState,
-    orders_via_whatsapp: triState,
-    budget_range: optionalEnum(BUDGET_IDS),
-    timeline: optionalEnum(TIMELINE_IDS),
-    source: z.enum(SOURCE_IDS, { error: "Escolha a origem do lead." }),
-  })
-  .transform((d) => ({ ...d, segment_other: d.segment === "outro" ? d.segment_other : null }));
+export const leadFormSchema = z.object({
+  name: z.string({ error: "Digite o nome." }).trim().min(2, { error: "Digite o nome do negócio ou do contato." }).max(160),
+  business_name: text(160),
+  whatsapp,
+  email: emptyToNull(z.email({ error: "Confira o e-mail." }).max(160)).optional().transform((v) => v ?? null),
+  instagram: text(120).transform(normalizeInstagram),
+  city_region: text(80),
+  address: text(300),
+  website_url: text(300).transform(normalizeUrl),
+  preview_url: text(300).transform(normalizeUrl),
+  product_id: emptyToNull(z.enum(PRODUCT_IDS)).optional().transform((v) => v ?? null),
+  segment: emptyToNull(z.enum(SEGMENTS.map((s) => s.key) as [string, ...string[]])).optional().transform((v) => v ?? null),
+  source: z.enum(SOURCE_IDS, { error: "Escolha a origem do lead." }),
+  owner_id: emptyToNull(z.uuid()).optional().transform((v) => v ?? null),
+});
 
 export const newLeadExtrasSchema = z.object({
-  estimated_value: moneySchema,
   next_action: text(200),
   next_action_at: dateTime,
   note: text(4000),
 });
 
-export const followUpSchema = z.object({
-  next_action: text(200),
-  next_action_at: dateTime,
-  estimated_value: moneySchema,
-});
-
 export const interactionSchema = z.object({
   type: z.enum(INTERACTION_TYPE_IDS, { error: "Escolha o tipo." }),
   content: z.string().trim().min(1, { error: "Escreva o que aconteceu." }).max(4000),
-  occurred_at: dateTime,
 });
 
 export const templateSchema = z.object({
@@ -123,6 +95,7 @@ export type ActionState = {
   ok?: boolean;
   message?: string;
   errors?: Record<string, string>;
+  id?: string;
 };
 
 export function issuesToErrors(error: z.ZodError) {

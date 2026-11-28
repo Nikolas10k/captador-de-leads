@@ -1,10 +1,9 @@
 "use client";
-
-import { useEffect, useId, useRef, useState } from "react";
+import * as React from "react";
+import { Modal } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { Field, Textarea } from "@/components/ui/field";
-
-const QUICK_REASONS = ["Preço acima do esperado", "Fechou com outro fornecedor", "Sem resposta", "Adiou o projeto"];
+import { Field, Textarea } from "@/components/ui/input";
+import { LOST_REASONS } from "@/features/leads/options";
 
 type Props = {
   open: boolean;
@@ -15,54 +14,37 @@ type Props = {
   onCancel: () => void;
 };
 
-/** <dialog> nativo: prende o foco, fecha com Esc e devolve o foco ao fechar */
 export function LostReasonDialog({ open, leadName, pending, error, onConfirm, onCancel }: Props) {
-  const ref = useRef<HTMLDialogElement>(null);
-  const id = useId();
-  const [reason, setReason] = useState("");
-  const [localError, setLocalError] = useState<string>();
-
-  useEffect(() => {
-    const dialog = ref.current;
-    if (!dialog) return;
-    if (open && !dialog.open) {
-      setReason("");
-      setLocalError(undefined);
-      dialog.showModal();
-    }
-    if (!open && dialog.open) dialog.close();
-  }, [open]);
-
-  function submit(e: React.FormEvent) {
-    e.preventDefault();
-    if (!reason.trim()) {
-      setLocalError("Conte o motivo da perda. Isso ajuda a melhorar as próximas propostas.");
-      return;
-    }
-    onConfirm(reason.trim());
-  }
-
-  const shownError = localError ?? error;
+  const [reason, setReason] = React.useState("");
+  const [localError, setLocalError] = React.useState<string>();
+  const shown = localError ?? error;
 
   return (
-    <dialog
-      ref={ref}
-      onCancel={(e) => {
-        e.preventDefault();
-        onCancel();
+    <Modal
+      open={open}
+      onOpenChange={(v) => {
+        if (!v) {
+          setReason("");
+          setLocalError(undefined);
+          onCancel();
+        }
       }}
-      aria-labelledby={`${id}-title`}
-      className="m-auto w-[calc(100%-32px)] max-w-md rounded-[var(--radius-card)] border border-line bg-surface p-0 text-ink shadow-[var(--shadow-soft)] backdrop:bg-ink/40"
+      title={`Marcar ${leadName} como perdido`}
+      description="O motivo fica na linha do tempo e entra nos resultados."
     >
-      <form onSubmit={submit} className="flex flex-col gap-6 p-6">
-        <div className="flex flex-col gap-1">
-          <h2 id={`${id}-title`} className="text-lg font-semibold">
-            Marcar {leadName} como perdido
-          </h2>
-          <p className="text-sm text-muted">O motivo fica na linha do tempo e entra nos relatórios.</p>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          {QUICK_REASONS.map((r) => (
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (!reason.trim()) {
+            setLocalError("Conte o motivo da perda. Isso ajuda a melhorar as próximas abordagens.");
+            return;
+          }
+          onConfirm(reason.trim());
+        }}
+        className="grid gap-4"
+      >
+        <div className="flex flex-wrap gap-1.5">
+          {LOST_REASONS.map((r) => (
             <button
               key={r}
               type="button"
@@ -70,36 +52,34 @@ export function LostReasonDialog({ open, leadName, pending, error, onConfirm, on
                 setReason(r);
                 setLocalError(undefined);
               }}
-              className="rounded-full border border-line-strong px-3 py-1 text-sm hover:bg-subtle"
+              className="rounded-full border border-border px-2.5 py-1 text-xs text-muted-foreground transition-colors hover:border-border-strong hover:text-foreground"
             >
               {r}
             </button>
           ))}
         </div>
-        <Field id={`${id}-reason`} label="Motivo da perda" error={shownError}>
+        <Field label="Motivo" htmlFor="lost-reason" error={shown}>
           <Textarea
-            id={`${id}-reason`}
-            name="lost_reason"
+            id="lost-reason"
             value={reason}
             maxLength={500}
+            rows={3}
             onChange={(e) => {
               setReason(e.target.value);
               if (e.target.value.trim()) setLocalError(undefined);
             }}
-            aria-invalid={!!shownError}
-            aria-describedby={shownError ? `${id}-reason-error` : undefined}
-            autoFocus
+            aria-invalid={!!shown}
           />
         </Field>
         <div className="flex justify-end gap-2">
-          <Button variant="ghost" onClick={onCancel}>
-            Cancelar
+          <Button variant="outline" onClick={onCancel}>
+            Voltar
           </Button>
-          <Button type="submit" variant="danger" disabled={pending}>
+          <Button type="submit" variant="destructive" disabled={pending}>
             {pending ? "Salvando…" : "Marcar como perdido"}
           </Button>
         </div>
       </form>
-    </dialog>
+    </Modal>
   );
 }

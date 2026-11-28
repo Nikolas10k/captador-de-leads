@@ -1,4 +1,6 @@
-export const SUPABASE_SCHEMA = "givance" as const;
+// Projeto Supabase "Givance Comercial" (compartilhado com o Givance Gestão).
+// O captador usa o schema "comercial"; o Gestão usa o "public".
+export const SUPABASE_SCHEMA = "comercial" as const;
 
 export function supabaseUrl() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -9,11 +11,5 @@ export function supabaseUrl() {
 export function supabasePublishableKey() {
   const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
   if (!key) throw new Error("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY não configurada");
-  return key;
-}
-
-export function supabaseServiceKey() {
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!key) throw new Error("SUPABASE_SERVICE_ROLE_KEY não configurada");
   return key;
 }
