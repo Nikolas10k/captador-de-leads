@@ -11,13 +11,13 @@ export type Interaction = Tables<"interactions">;
 export type MessageTemplate = Tables<"message_templates">;
 
 export const LEAD_CARD_COLUMNS =
-  "id, name, business_name, whatsapp, product_id, segment, stage_id, score, temperature, monthly_value, plan_id, next_action, next_action_at, meeting_at, trial_ends_at, created_at, first_contact_at, stage_changed_at, city_region, owner_id, google_category, google_reviews, google_rating, fit_reasons" as const;
+  "id, name, business_name, whatsapp, product_id, segment, stage_id, score, temperature, monthly_value, plan_id, next_action, next_action_at, meeting_at, trial_ends_at, created_at, first_contact_at, last_action_at, stage_changed_at, city_region, owner_id, google_category, google_reviews, google_rating, fit_reasons" as const;
 
 export type LeadCard = Pick<
   Lead,
   | "id" | "name" | "business_name" | "whatsapp" | "product_id" | "segment" | "stage_id" | "score" | "temperature"
   | "monthly_value" | "plan_id" | "next_action" | "next_action_at" | "meeting_at" | "trial_ends_at" | "created_at"
-  | "first_contact_at" | "stage_changed_at" | "city_region" | "owner_id" | "google_category" | "google_reviews"
+  | "first_contact_at" | "last_action_at" | "stage_changed_at" | "city_region" | "owner_id" | "google_category" | "google_reviews"
   | "google_rating" | "fit_reasons"
 >;
 
@@ -33,7 +33,9 @@ export type LeadFilters = {
   regiao?: string;
   /** "meus" = do usuário logado; uuid = de um vendedor */
   dono?: string;
-  ordem?: "recentes" | "nota" | "acao";
+  ordem?: "recentes" | "nota" | "acao" | "ultima";
+  /** "sem" = ninguém fez nada ainda; "com" = já teve contato ou alguma ação */
+  acao?: "sem" | "com";
 };
 
 type RawParams = Record<string, string | string[] | undefined>;
@@ -50,7 +52,8 @@ export function parseLeadFilters(p: RawParams): LeadFilters {
     temperatura: pick(p.temperatura, TEMPERATURE_IDS),
     regiao: pick(p.regiao, REGIONS),
     dono: dono === "meus" || /^[0-9a-f-]{36}$/i.test(dono ?? "") ? dono : undefined,
-    ordem: pick(p.ordem, ["recentes", "nota", "acao"] as const),
+    ordem: pick(p.ordem, ["recentes", "nota", "acao", "ultima"] as const),
+    acao: pick(p.acao, ["sem", "com"] as const),
   };
 }
 
@@ -76,6 +79,8 @@ function applyFilters<Q extends { eq: any; is: any; or: any }>(query: Q, f: Lead
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   let q: any = query;
   if (f.etapa) q = q.eq("stage_id", f.etapa);
+  if (f.acao === "sem") q = q.is("last_action_at", null);
+  else if (f.acao === "com") q = q.not("last_action_at", "is", null);
   if (f.produto === "sem") q = q.is("product_id", null);
   else if (f.produto) q = q.eq("product_id", f.produto);
   if (f.segmento) q = q.eq("segment", f.segmento);
@@ -97,12 +102,25 @@ export async function listLeads(f: LeadFilters, limit = 1000) {
   const me = await requireMember();
   const supabase = await createClient();
   let q = applyFilters(supabase.from("leads").select(LEAD_CARD_COLUMNS), f, me.id);
-  if (f.ordem === "nota") q = q.order("score", { ascending: false }).order("created_at", { ascending: false });
-  else if (f.ordem === "acao") q = q.order("next_action_at", { ascending: true, nullsFirst: false });
+  const ordem = f.ordem ?? (f.acao === "com" ? "ultima" : "recentes");
+  if (ordem === "ultima") q = q.order("last_action_at", { ascending: false, nullsFirst: false }).order("created_at", { ascending: false });
+  else if (ordem === "nota") q = q.order("score", { ascending: false }).order("created_at", { ascending: false });
+  else if (ordem === "acao") q = q.order("next_action_at", { ascending: true, nullsFirst: false });
   else q = q.order("created_at", { ascending: false });
   const { data, error } = await q.limit(limit);
   if (error) throw error;
   return data as unknown as LeadCard[];
+}
+
+/** Quantos leads (com os outros filtros) ainda estão sem nenhuma ação e quantos já tiveram. */
+export async function countByAction(f: LeadFilters) {
+  const me = await requireMember();
+  const supabase = await createClient();
+  const base = { ...f, acao: undefined };
+  const [sem, com] = await Promise.all(
+    (["sem", "com"] as const).map((acao) => applyFilters(supabase.from("leads").select("id", { count: "exact", head: true }), { ...base, acao }, me.id)),
+  );
+  return { sem: sem.count ?? 0, com: com.count ?? 0 };
 }
 
 export async function listLeadsFull(f: LeadFilters) {

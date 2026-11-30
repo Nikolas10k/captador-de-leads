@@ -45,6 +45,7 @@ export async function GET(req: NextRequest) {
     ["Plano", (l) => (l.plan_id ? plans[l.plan_id] : "")],
     ["Implantação", (l) => brl(l.setup_value)],
     ["Mensalidade", (l) => brl(l.monthly_value)],
+    ["Última ação", (l) => l.last_action_at],
     ["Reunião", (l) => l.meeting_at],
     ["Fim do teste", (l) => l.trial_ends_at],
     ["Próxima ação", (l) => l.next_action],

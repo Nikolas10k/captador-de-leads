@@ -7,6 +7,7 @@ import { Download, Search, UserRoundCheck, X } from "lucide-react";
 import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { Segmented } from "@/components/ui/segmented";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Input, NativeSelect } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
@@ -18,9 +19,9 @@ import { STAGES, TEMPERATURES, REGIONS } from "../options";
 import type { LeadCard, LeadFilters } from "../queries";
 import { FitBadge, ProductTag, StageTag } from "./lead-badges";
 
-type Props = { leads: LeadCard[]; filters: LeadFilters; team: TeamMember[]; isAdmin: boolean; now: number };
+type Props = { leads: LeadCard[]; counts: { sem: number; com: number }; filters: LeadFilters; team: TeamMember[]; isAdmin: boolean; now: number };
 
-export function LeadsView({ leads, filters, team, isAdmin, now }: Props) {
+export function LeadsView({ leads, counts, filters, team, isAdmin, now }: Props) {
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
@@ -46,12 +47,33 @@ export function LeadsView({ leads, filters, team, isAdmin, now }: Props) {
     return () => clearTimeout(t);
   }, [q, filters.q, setParam]);
 
-  const activeFilters = Object.entries(filters).filter(([k, v]) => v && k !== "ordem" && k !== "q").length;
+  const activeFilters = Object.entries(filters).filter(([k, v]) => v && k !== "ordem" && k !== "q" && k !== "acao").length;
   const allSelected = leads.length > 0 && selected.size === leads.length;
+  const clearFilters = () => router.replace(filters.acao ? `${pathname}?acao=${filters.acao}` : pathname);
   const exportHref = `/painel/leads/exportar${params.size ? `?${params}` : ""}`;
 
   return (
     <div className="flex flex-col gap-4">
+      {/* Abas: separa quem ainda não foi trabalhado de quem já teve contato */}
+      <Segmented
+        ariaLabel="Mostrar leads"
+        layoutId="leads-acao"
+        value={filters.acao ?? "todos"}
+        onChange={(v) => {
+          const next = new URLSearchParams(params.toString());
+          if (v === "todos") next.delete("acao");
+          else next.set("acao", v);
+          next.delete("ordem");
+          router.replace(`${pathname}${next.size ? `?${next}` : ""}`, { scroll: false });
+        }}
+        className="self-start max-w-full overflow-x-auto scrollbar-none"
+        options={[
+          { value: "todos", label: <>Todos <Count n={counts.sem + counts.com} /></> },
+          { value: "sem", label: <>Sem ação <Count n={counts.sem} /></>, title: "Ninguém mandou mensagem, ligou ou anotou nada ainda" },
+          { value: "com", label: <>Com ação <Count n={counts.com} /></>, title: "Já teve contato, nota, ação concluída ou mudança de etapa" },
+        ]}
+      />
+
       {/* Filtros */}
       <div className="flex flex-col gap-3">
         <div className="flex flex-col gap-2 sm:flex-row">
@@ -67,10 +89,11 @@ export function LeadsView({ leads, filters, team, isAdmin, now }: Props) {
             />
           </div>
           <div className="flex gap-2">
-            <NativeSelect aria-label="Ordenar" value={filters.ordem ?? "recentes"} onChange={(e) => setParam("ordem", e.target.value === "recentes" ? undefined : e.target.value)} className="w-auto">
+            <NativeSelect aria-label="Ordenar" value={filters.ordem ?? (filters.acao === "com" ? "ultima" : "recentes")} onChange={(e) => setParam("ordem", e.target.value)} className="w-auto">
               <option value="recentes">Mais recentes</option>
               <option value="nota">Melhor encaixe</option>
               <option value="acao">Próxima ação</option>
+              <option value="ultima">Última ação</option>
             </NativeSelect>
             <Button variant="outline" asChild>
               <a href={exportHref} download>
@@ -125,7 +148,7 @@ export function LeadsView({ leads, filters, team, isAdmin, now }: Props) {
             ))}
           </FilterSelect>
           {activeFilters > 0 && (
-            <Button variant="ghost" size="sm" className="h-9 shrink-0" onClick={() => router.replace(pathname)}>
+            <Button variant="ghost" size="sm" className="h-9 shrink-0" onClick={clearFilters}>
               <X /> Limpar
             </Button>
           )}
@@ -170,7 +193,7 @@ export function LeadsView({ leads, filters, team, isAdmin, now }: Props) {
             description={activeFilters || filters.q ? "Tente outro termo ou limpe os filtros." : "Encontre negócios no Google Maps ou cadastre um lead com a tecla N."}
             action={
               activeFilters || filters.q ? (
-                <Button variant="outline" onClick={() => router.replace(pathname)}>
+                <Button variant="outline" onClick={clearFilters}>
                   Limpar filtros
                 </Button>
               ) : (
@@ -203,6 +226,7 @@ export function LeadsView({ leads, filters, team, isAdmin, now }: Props) {
                   <th className="px-4 py-2.5 font-medium">Produto</th>
                   <th className="px-4 py-2.5 font-medium">Encaixe</th>
                   <th className="px-4 py-2.5 font-medium">Etapa</th>
+                  <th className="px-4 py-2.5 font-medium">Última ação</th>
                   <th className="px-4 py-2.5 font-medium">Próxima ação</th>
                   <th className="px-4 py-2.5 font-medium">Responsável</th>
                 </tr>
@@ -245,6 +269,9 @@ export function LeadsView({ leads, filters, team, isAdmin, now }: Props) {
                       <StageTag stage={l.stage_id} />
                       {l.monthly_value != null && <span className="block text-xs text-muted-foreground">{formatCurrency(l.monthly_value)}/mês</span>}
                     </td>
+                    <td className="whitespace-nowrap px-4 py-2.5">
+                      <LastAction at={l.last_action_at} now={now} />
+                    </td>
                     <td className="max-w-56 px-4 py-2.5">
                       {l.next_action_at ? (
                         <span className={cn("block truncate", new Date(l.next_action_at).getTime() < now && "text-negative")}>
@@ -277,7 +304,10 @@ export function LeadsView({ leads, filters, team, isAdmin, now }: Props) {
                       <ProductTag product={l.product_id} />
                       <StageTag stage={l.stage_id} />
                     </span>
-                    <span className="mt-1 block truncate text-xs text-muted-foreground">
+                    <span className="mt-1 block text-xs">
+                      <LastAction at={l.last_action_at} now={now} />
+                    </span>
+                    <span className="mt-0.5 block truncate text-xs text-muted-foreground">
                       {l.next_action_at ? `${l.next_action ?? "Ação"} · ${formatDate(l.next_action_at)}` : [l.google_category, l.city_region].filter(Boolean).join(" · ")}
                     </span>
                   </span>
@@ -289,6 +319,15 @@ export function LeadsView({ leads, filters, team, isAdmin, now }: Props) {
       )}
     </div>
   );
+}
+
+function Count({ n }: { n: number }) {
+  return <span className="tabular-nums text-muted-foreground">{n.toLocaleString("pt-BR")}</span>;
+}
+
+function LastAction({ at, now }: { at: string | null; now: number }) {
+  if (!at) return <span className="inline-flex items-center gap-1.5 font-medium text-foreground"><span aria-hidden className="size-1.5 rounded-full bg-warning" />Nenhuma ação ainda</span>;
+  return <span className="text-muted-foreground">{relativeFromNow(at, now)}</span>;
 }
 
 function FilterSelect({ label, value, onChange, children }: { label: string; value?: string; onChange: (v: string | undefined) => void; children: React.ReactNode }) {

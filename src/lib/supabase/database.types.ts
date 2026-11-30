@@ -70,6 +70,7 @@ export type Database = {
           furthest_position: number;
           lost_reason: string | null;
           first_contact_at: string | null;
+          last_action_at: string | null;
           meeting_at: string | null;
           trial_started_at: string | null;
           trial_ends_at: string | null;
@@ -117,6 +118,7 @@ export type Database = {
           furthest_position?: number;
           lost_reason?: string | null;
           first_contact_at?: string | null;
+          last_action_at?: string | null;
           meeting_at?: string | null;
           trial_started_at?: string | null;
           trial_ends_at?: string | null;
@@ -165,6 +167,7 @@ export type Database = {
           furthest_position?: number;
           lost_reason?: string | null;
           first_contact_at?: string | null;
+          last_action_at?: string | null;
           meeting_at?: string | null;
           trial_started_at?: string | null;
           trial_ends_at?: string | null;
